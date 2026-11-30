@@ -1,0 +1,27 @@
+DIÁRIO DE BORDO — CONFIGURAÇÃO DA SINCRONIZAÇÃO SUPABASE
+
+A versão atual sincroniza o conteúdo da viagem entre aparelhos usando Supabase Auth
+(e-mail/senha) e a tabela trip_data. O app conserva localStorage como cópia offline.
+O painel consulta atualizações compartilhadas periodicamente e ao voltar para o app.
+
+1. Crie um projeto no Supabase.
+2. No SQL Editor, execute SETUP_SUPABASE.sql uma única vez.
+3. Em Project Settings > API, copie a Project URL e a chave anon/public.
+4. Cole esses dois valores em config.js. Nunca coloque a chave service_role no navegador.
+5. Publique todos os arquivos, inclusive config.js e sync.js, no Netlify.
+6. Abra o site online, em Configurações, crie sua conta e toque em “Criar viagem compartilhada”.
+   Isso envia os dados locais atuais como conteúdo inicial da viagem.
+7. Digite o e-mail que sua esposa usará no cadastro e convide-a.
+8. Ela cria a conta com esse mesmo e-mail e entra. A viagem convidada será carregada.
+
+Notas:
+- Se a confirmação de e-mail estiver ligada no Supabase, confirme a mensagem antes de entrar.
+- Cada conta deve usar seu próprio e-mail e senha. Não compartilhe a mesma senha.
+- Se a esposa entrar sem ter sido convidada, nenhuma viagem será vinculada a essa conta.
+- O app envia o documento de viagem inteiro a cada salvamento; edições simultâneas
+  podem resultar na prevalência da última gravação.
+- Alterações feitas offline ficam no aparelho e são enviadas quando a conexão retornar.
+  Se houve alterações remotas nesse intervalo, confira o planejamento após reconectar.
+- Mantenha backups JSON periódicos em Configurações.
+- A chave anon/public pode ficar no cliente; as políticas RLS do SQL são a proteção dos dados.
+  Nunca use a service_role key no config.js.
