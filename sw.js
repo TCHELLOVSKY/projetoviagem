@@ -1,4 +1,4 @@
-const CACHE='diario-bordo-v2-base-v6';
+const CACHE='diario-bordo-v2-base-v7';
 const FILES=['./','./index.html','./manifest.json','./icon.svg','./config.js','./sync.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
