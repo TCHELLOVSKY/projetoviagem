@@ -12,7 +12,7 @@
 :root{--navy:#123b5d;--blue:#1f6f9f;--sky:#eaf4fa;--bg:#f4f7fa;--ink:#172b3a;--muted:#647786;--line:#dce5eb;--white:#fff;--green:#16845b;--orange:#bd6b20;--shadow:0 8px 24px #15354d12}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:230px}
 header{background:linear-gradient(135deg,#123b5d,#1c6487);color:white;padding:12px 18px 14px;border-radius:0 0 24px 24px}
-.top{display:flex;flex-direction:column;align-items:stretch;gap:6px}.brand{font-weight:800;font-size:18px;letter-spacing:.2px}.trip-name-edit{display:flex;align-items:center;gap:7px}.trip-name-edit input{min-width:0;height:36px;padding:7px 11px;border-color:#ffffff55;background:#ffffff17;color:white;font-size:14px}.trip-name-edit input::placeholder{color:#ffffffa8}.trip-name-clear{flex:none;width:36px;height:36px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff17;color:white;font-size:20px;line-height:1}.sub{opacity:.82;font-size:12px;margin-top:3px}
+.top{display:flex;flex-direction:column;align-items:stretch;gap:6px}.header-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap}.install-app-button{flex:none;border:1px solid #ffffff66;border-radius:10px;background:#ffffff18;color:#fff;padding:8px 10px;font:inherit;font-size:10px;font-weight:850;letter-spacing:.3px;white-space:nowrap;cursor:pointer}.install-app-button:active{background:#ffffff35}.install-app-button[hidden]{display:none}.trip-name-edit{display:flex;align-items:center;gap:7px}.trip-name-edit input{min-width:0;height:36px;padding:7px 11px;border-color:#ffffff55;background:#ffffff17;color:white;font-size:14px}.trip-name-edit input::placeholder{color:#ffffffa8}.trip-name-clear{flex:none;width:36px;height:36px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff17;color:white;font-size:20px;line-height:1}.sub{opacity:.82;font-size:12px;margin-top:3px}
 .pill{font-size:11px;border:1px solid #ffffff55;padding:6px 9px;border-radius:20px;white-space:nowrap}
 .hero{display:none}
 main{max-width:850px;margin:auto;padding:16px}
@@ -48,7 +48,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px
 </head>
 <body>
 <header>
- <div class="top"><div class="brand">✦ Diário de Bordo</div><div class="trip-name-edit"><input id="tripName" type="text" aria-label="Nome da viagem" placeholder="Digite o nome da viagem" oninput="updateTripName(this.value)"><button type="button" class="trip-name-clear" aria-label="Limpar nome da viagem" title="Limpar" onclick="clearTripName()">×</button></div></div>
+ <div class="top"><div class="header-brand-row"><div class="brand">✦ Diário de Bordo</div><button id="installAppBtn" class="install-app-button" type="button" onclick="installPwa()">INSTALAR APP</button></div><div class="trip-name-edit"><input id="tripName" type="text" aria-label="Nome da viagem" placeholder="Digite o nome da viagem" oninput="updateTripName(this.value)"><button type="button" class="trip-name-clear" aria-label="Limpar nome da viagem" title="Limpar" onclick="clearTripName()">×</button></div></div>
 </header>
 <main>
 <section class="page active" id="home">
@@ -270,6 +270,12 @@ function renderItinerarySearch(){const host=document.getElementById('itinerarySe
 function openItineraryResult(id,day){activeCategoryFilter=null;itinerarySearchQuery='';const input=document.getElementById('itinerarySearch');if(input)input.value='';render();setTimeout(()=>{const card=document.getElementById('day-card-'+day),item=document.getElementById('itinerary-item-'+id);if(card)card.open=true;if(item)item.scrollIntoView({behavior:'smooth',block:'center'})},60)}
 function formatDayMonth(value){const date=calendarDateParts(value);return date?String(date.day).padStart(2,'0')+'/'+String(date.month+1).padStart(2,'0'):(value||'Data a definir')}
 function weekdayLabel(value){const parts=calendarDateParts(value);if(!parts)return {initial:'',name:''};const date=new Date(parts.year,parts.month,parts.day);return {initial:['D','S','T','Q','Q','S','S'][date.getDay()],name:new Intl.DateTimeFormat('pt-BR',{weekday:'long'}).format(date)}}
+let deferredInstallPrompt=null;
+function isStandalonePwa(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function updateInstallButton(){const button=document.getElementById('installAppBtn');if(button)button.hidden=isStandalonePwa()}
+async function installPwa(){if(isStandalonePwa()){toast('O app já está instalado neste aparelho.');return}if(deferredInstallPrompt){const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;await promptEvent.prompt();const result=await promptEvent.userChoice;if(result?.outcome==='accepted')updateInstallButton();return}const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);alert(isIos?'Para instalar no iPhone ou iPad, abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.':'Abra o menu ⋮ do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”. Se essa opção não aparecer, abra o site no Chrome e tente novamente.')}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallButton();toast('Diário de Bordo instalado!')});
 function toggleSyncPasswordVisibility(button){const fields=['syncPassword','syncPasswordConfirm'].map(id=>document.getElementById(id)).filter(Boolean),show=fields.some(input=>input.type==='password');fields.forEach(input=>input.type=show?'text':'password');button.textContent=show?'🙈':'👁️';button.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');button.title=show?'Ocultar senha':'Mostrar senha';button.setAttribute('aria-pressed',String(show))}
 function updateTripName(value){db.settings.name=value;try{localStorage.setItem(KEY,JSON.stringify(db));window.queueRemoteSave?.()}catch(e){toast('Não foi possível salvar neste aparelho.')}const clear=document.querySelector('.trip-name-clear');if(clear)clear.style.visibility=value?'visible':'hidden'}
 function clearTripName(){const input=document.getElementById('tripName');if(!input)return;input.value='';updateTripName('');input.focus()}
@@ -296,7 +302,7 @@ function render(){
 function toggleCheck(id,v){let x=db.checklist.find(x=>x.id===id);if(x){x.done=v;save()}}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-diario-de-bordo.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exportado!')}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.settings)throw 0;if(confirm('Importar este backup? Os dados atuais serão substituídos.')){db={...structuredClone(empty),...d};save();toast('Backup importado!')}}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(f);e.target.value=''}
-render();
+render();updateInstallButton();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
