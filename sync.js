@@ -34,7 +34,7 @@
   window.syncSignIn=signIn;window.syncSignUp=signUp;window.syncSignOut=signOut;window.createSharedTrip=createSharedTrip;window.inviteEditor=inviteEditor;window.queueRemoteSave=queueRemoteSave;
   window.addEventListener('online',()=>{if(session&&syncReady){if(offlineDirty){status('⏳ Conexão restaurada; enviando alterações locais…');queueRemoteSave()}else pullRemote()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullRemote()});setInterval(pullRemote,20000);
-  if(!configured){status('● Configure Project URL e anon key em config.js');return}
+  if(!configured){status('● Sincronização não configurada neste site');const auth=document.getElementById('syncAuth'),help=document.getElementById('syncSetupHelp');if(auth)auth.hidden=true;if(help)help.hidden=false;return}
   if(!window.supabase?.createClient){status('● Não foi possível carregar o cliente Supabase. Confira a conexão.');return}
   client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
   client.auth.getSession().then(({data,error})=>{if(error)status('● '+friendlyError(error));else activateSession(data.session)});
